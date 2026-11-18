@@ -1,0 +1,2 @@
+---
+bind_rndc_zone_dir: /var/lib/bind/zones

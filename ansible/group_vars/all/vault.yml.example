@@ -1,0 +1,9 @@
+---
+# Copy to vault.yml, replace the secrets and encrypt:
+#   cp vault.yml.example vault.yml
+#   ansible-vault encrypt group_vars/all/vault.yml
+# Generate each secret with: tsig-keygen -a hmac-sha256 <key-name>
+# (copy the value between the quotes after "secret").
+vault_bind_rndc_admin_secret: "REPLACE-with-base64-secret-from-tsig-keygen"
+vault_bind_rndc_monitoring_secret: "REPLACE-with-base64-secret-from-tsig-keygen"
+vault_bind_rndc_transfer_secret: "REPLACE-with-base64-secret-from-tsig-keygen"

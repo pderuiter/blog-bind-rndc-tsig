@@ -1,0 +1,54 @@
+// {{ ansible_managed }}
+// Keys live in their own files (see "Avoid Storing Keys in Main Config")
+{% for name in bind_rndc_keys %}
+include "{{ bind_keys_dir }}/{{ name }}.key";
+{% endfor %}
+
+acl "admin-hosts" {
+{% for h in bind_rndc_admin_hosts %}
+    {{ h }};
+{% endfor %}
+};
+
+controls {
+    inet 127.0.0.1 port {{ bind_rndc_port }}
+        allow { 127.0.0.1; } keys { "{{ bind_rndc_admin_key }}"; };
+    inet {{ bind_rndc_listen_address }} port {{ bind_rndc_port }}
+        allow { admin-hosts; } keys { "{{ bind_rndc_admin_key }}"; };
+{% if bind_rndc_monitoring_key in bind_rndc_keys %}
+    // Monitoring: status/stats only, write commands are rejected
+    inet {{ bind_rndc_listen_address }} port {{ bind_rndc_monitoring_port }}
+        allow { {% for h in bind_rndc_monitoring_hosts %}{{ h }}; {% endfor %}} keys { "{{ bind_rndc_monitoring_key }}"; } read-only yes;
+{% endif %}
+};
+
+{% if bind_rndc_server_role == 'primary' %}
+{% for s in bind_rndc_secondary_addresses %}
+server {{ s }} {
+    keys { "{{ bind_rndc_transfer_key }}"; };
+};
+
+{% endfor %}
+{% for zone in bind_rndc_zones %}
+zone "{{ zone.name }}" {
+    type primary;
+    file "{{ bind_rndc_zone_dir }}/{{ zone.file }}";
+    allow-transfer { key "{{ bind_rndc_transfer_key }}"; };
+    also-notify { {% for s in bind_rndc_secondary_addresses %}{{ s }}; {% endfor %}};
+};
+
+{% endfor %}
+{% else %}
+server {{ bind_rndc_primary_address }} {
+    keys { "{{ bind_rndc_transfer_key }}"; };
+};
+
+{% for zone in bind_rndc_zones %}
+zone "{{ zone.name }}" {
+    type secondary;
+    file "{{ bind_rndc_zone_dir }}/{{ zone.file }}";
+    primaries { {{ bind_rndc_primary_address }}; };
+};
+
+{% endfor %}
+{% endif %}

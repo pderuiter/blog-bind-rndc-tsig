@@ -1,0 +1,15 @@
+proxmox_endpoint  = "https://pve.example.com:8006/"
+proxmox_api_token = "terraform@pve!blog=00000000-0000-0000-0000-000000000000"
+proxmox_insecure  = false
+node_name         = "pve"
+vm_datastore_id   = "local-lvm"
+bridge            = "vmbr0"
+gateway           = "192.168.1.1"
+dns_servers       = ["192.0.2.53"]
+ssh_public_key    = "ssh-ed25519 AAAAC3Nza... you@example.com"
+
+vms = {
+  dns1   = { ip = "192.168.1.2/24", groups = ["dns_primary"] }
+  dns2   = { ip = "192.168.1.3/24", groups = ["dns_secondary"] }
+  admin1 = { ip = "192.168.1.10/24", groups = ["rndc_clients"], memory = 512 }
+}

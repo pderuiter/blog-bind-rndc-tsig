@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+{% for name in bind_rndc_client_keys %}
+{% set key = bind_rndc_keys[name] %}
+key "{{ name }}" {
+    algorithm {{ key.algorithm }};
+    secret "{{ key.secret }}";
+};
+
+{% endfor %}
+options {
+    default-key "{{ bind_rndc_client_default_key }}";
+    default-server {{ bind_rndc_client_servers[0].address }};
+    default-port {{ bind_rndc_client_port }};
+};
+
+# Define additional servers
+{% for srv in bind_rndc_client_servers %}
+server {{ srv.name }} {
+    key "{{ bind_rndc_client_default_key }}";
+    port {{ bind_rndc_client_port }};
+    addresses { {{ srv.address }}; };
+};
+
+{% endfor %}

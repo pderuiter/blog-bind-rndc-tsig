@@ -1,0 +1,4 @@
+---
+bind_rndc_client_packages:
+  - bind-utils
+bind_rndc_client_conf: /etc/rndc.conf

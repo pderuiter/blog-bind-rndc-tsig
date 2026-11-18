@@ -1,0 +1,70 @@
+---
+- name: Load distribution-specific settings
+  ansible.builtin.include_vars: "{{ ansible_facts['os_family'] }}.yml"
+
+- name: Write one key file per key
+  ansible.builtin.template:
+    src: key.j2
+    dest: "{{ bind_keys_dir }}/{{ item.key }}.key"
+    owner: root
+    group: "{{ bind_group }}"
+    mode: "0640"
+  loop: "{{ bind_rndc_keys | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+  notify: Bind config changed
+
+- name: Write the local rndc.conf (admin key, 127.0.0.1)
+  ansible.builtin.template:
+    src: rndc.conf.local.j2
+    dest: "{{ bind_rndc_conf }}"
+    owner: root
+    group: "{{ bind_group }}"
+    mode: "0640"
+  no_log: true
+
+- name: Create the zones directory
+  ansible.builtin.file:
+    path: "{{ bind_rndc_zone_dir }}"
+    state: directory
+    owner: "{{ bind_user }}"
+    group: "{{ bind_group }}"
+    mode: "0775"
+
+- name: Write zone files (primary)
+  ansible.builtin.template:
+    src: zone.j2
+    dest: "{{ bind_rndc_zone_dir }}/{{ item.file }}"
+    owner: "{{ bind_user }}"
+    group: "{{ bind_group }}"
+    mode: "0644"
+    validate: named-checkzone {{ item.name }} %s
+  loop: "{{ bind_rndc_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: bind_rndc_server_role == 'primary'
+  notify: Bind config changed
+
+- name: Write the options
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: "{{ bind_options_conf }}"
+    owner: root
+    group: "{{ bind_group }}"
+    mode: "0640"
+  notify: Bind config changed
+
+- name: Write keys, controls, transfer servers and zones
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: "{{ bind_local_conf }}"
+    owner: root
+    group: "{{ bind_group }}"
+    mode: "0640"
+  notify: Bind config changed
+
+- name: Start named with the new configuration
+  ansible.builtin.include_role:
+    name: bind
+    tasks_from: start

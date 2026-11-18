@@ -1,0 +1,10 @@
+---
+# Key used by default, and the servers this workstation manages
+bind_rndc_client_default_key: admin-key
+bind_rndc_client_port: 953
+# Keys from bind_rndc_keys copied to this workstation (not the transfer key)
+bind_rndc_client_keys:
+  - admin-key
+  - monitoring-key
+# One entry per DNS server: name (as used with rndc -s) and address
+bind_rndc_client_servers: []

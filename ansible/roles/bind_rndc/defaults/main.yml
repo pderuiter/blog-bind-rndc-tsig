@@ -1,0 +1,32 @@
+---
+# "primary" or "secondary" (the playbook sets it per group)
+bind_rndc_server_role: primary
+
+# TSIG/RNDC keys: name => algorithm + secret. Secrets come from ansible-vault
+# (group_vars/all/vault.yml). Generate each one with: tsig-keygen -a hmac-sha256 <name>
+bind_rndc_keys: {}
+
+# Control channels (section "Multiple Keys for Different Access Levels")
+bind_rndc_admin_key: admin-key
+bind_rndc_monitoring_key: monitoring-key
+bind_rndc_listen_address: "{{ ansible_facts['default_ipv4']['address'] }}"
+bind_rndc_port: 953
+bind_rndc_monitoring_port: 954
+# acl "admin-hosts"
+bind_rndc_admin_hosts:
+  - 127.0.0.1
+  - 192.168.1.10        # Admin workstation
+  - 192.168.1.0/24      # Admin network
+# Who may use the read-only monitoring channel
+bind_rndc_monitoring_hosts:
+  - 192.168.1.0/24
+
+# Zone transfers signed with TSIG
+bind_rndc_transfer_key: transfer-key
+bind_rndc_primary_address: 192.168.1.2
+bind_rndc_secondary_addresses:
+  - 192.168.1.3
+bind_rndc_zones:
+  - name: example.com
+    file: example.com.zone
+    serial: 2024121201

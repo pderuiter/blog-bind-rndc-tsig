@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+key "{{ bind_rndc_admin_key }}" {
+    algorithm {{ bind_rndc_keys[bind_rndc_admin_key].algorithm }};
+    secret "{{ bind_rndc_keys[bind_rndc_admin_key].secret }}";
+};
+
+options {
+    default-key "{{ bind_rndc_admin_key }}";
+    default-server 127.0.0.1;
+    default-port {{ bind_rndc_port }};
+};

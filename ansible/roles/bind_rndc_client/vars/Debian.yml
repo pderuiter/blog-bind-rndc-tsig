@@ -1,0 +1,5 @@
+---
+bind_rndc_client_packages:
+  - bind9-utils
+# rndc on Debian/Ubuntu reads /etc/bind/rndc.conf and ignores /etc/rndc.conf
+bind_rndc_client_conf: /etc/bind/rndc.conf

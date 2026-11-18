@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  role_name: bind_rndc_client
+  namespace: pderuiter
+  author: Patrick de Ruiter
+  description: rndc.conf on an admin workstation for managing several BIND servers remotely
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+    - name: EL
+      versions:
+        - "9"
+  galaxy_tags:
+    - dns
+    - bind
+
+dependencies: []
